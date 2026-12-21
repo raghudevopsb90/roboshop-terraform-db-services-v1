@@ -49,9 +49,8 @@ resource "aws_memorydb_user" "main" {
 resource "aws_memorydb_acl" "main" {
   count = var.create_memorydb ? 1 : 0
 
-  name = "${var.vpc_name}-memorydb"
-  # MemoryDB requires the built-in default user on every ACL.
-  user_names = ["default", aws_memorydb_user.main[0].user_name]
+  name       = "${var.vpc_name}-memorydb"
+  user_names = [aws_memorydb_user.main[0].user_name]
 
   tags = merge(local.common_tags, {
     Name = "${var.vpc_name}-memorydb"
