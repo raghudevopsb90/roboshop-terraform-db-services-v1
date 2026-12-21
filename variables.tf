@@ -141,5 +141,5 @@ variable "docdb_instance_count" {
 variable "docdb_username" {
   description = "Master username for the DocumentDB cluster."
   type        = string
-  default     = "admin"
+  default     = "roboshop"
 }
