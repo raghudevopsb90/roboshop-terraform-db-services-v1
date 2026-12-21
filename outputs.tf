@@ -68,6 +68,21 @@ output "memorydb_security_group_id" {
   value       = try(aws_security_group.memorydb[0].id, null)
 }
 
+output "mq_broker_endpoint" {
+  description = "Amazon MQ RabbitMQ AMQP endpoint, when the broker is created."
+  value       = try(aws_mq_broker.main[0].instances[0].endpoints[0], null)
+}
+
+output "mq_broker_console_url" {
+  description = "Amazon MQ RabbitMQ management URL, when the broker is created."
+  value       = try(aws_mq_broker.main[0].instances[0].console_url, null)
+}
+
+output "mq_security_group_id" {
+  description = "Amazon MQ security group ID, when the broker is created."
+  value       = try(aws_security_group.mq[0].id, null)
+}
+
 # output "eks_cluster_name" {
 #   description = "EKS cluster name."
 #   value       = aws_eks_cluster.main.name

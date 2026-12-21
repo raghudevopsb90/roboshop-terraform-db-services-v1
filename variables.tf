@@ -185,3 +185,33 @@ variable "memorydb_username" {
   type        = string
   default     = "roboshop"
 }
+
+variable "create_mq" {
+  description = "Create the Amazon MQ RabbitMQ broker and security group."
+  type        = bool
+  default     = false
+}
+
+variable "mq_broker_name" {
+  description = "Amazon MQ broker name."
+  type        = string
+  default     = "roboshop-dev"
+}
+
+variable "mq_engine_version" {
+  description = "RabbitMQ engine version."
+  type        = string
+  default     = "3.13"
+}
+
+variable "mq_instance_type" {
+  description = "Amazon MQ broker instance type."
+  type        = string
+  default     = "mq.m7g.medium"
+}
+
+variable "mq_username" {
+  description = "Amazon MQ broker username."
+  type        = string
+  default     = "roboshop"
+}
