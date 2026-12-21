@@ -18,6 +18,21 @@ output "peering_connection_id" {
   value       = aws_vpc_peering_connection.default.id
 }
 
+output "rds_endpoint" {
+  description = "RDS MySQL endpoint, when the instance is created."
+  value       = try(aws_db_instance.main[0].endpoint, null)
+}
+
+output "rds_subnet_group_name" {
+  description = "RDS subnet group name, when the instance is created."
+  value       = try(aws_db_subnet_group.main[0].name, null)
+}
+
+output "rds_security_group_id" {
+  description = "RDS security group ID, when the instance is created."
+  value       = try(aws_security_group.rds[0].id, null)
+}
+
 # output "eks_cluster_name" {
 #   description = "EKS cluster name."
 #   value       = aws_eks_cluster.main.name

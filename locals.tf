@@ -15,6 +15,16 @@ locals {
     if subnet.tier == "app"
   ]
 
+  app_subnet_cidrs = [
+    for name, subnet in local.subnets : subnet.cidr
+    if subnet.tier == "app"
+  ]
+
+  db_subnet_ids = [
+    for name, subnet in local.subnets : aws_subnet.main[name].id
+    if subnet.tier == "db"
+  ]
+
   subnets = merge([
     for tier, group in local.subnet_groups : {
       for name, subnet in group : name => {

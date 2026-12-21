@@ -71,3 +71,39 @@ variable "eks_admin_role_arn" {
   description = "IAM role ARN that receives AmazonEKSClusterAdminPolicy on this cluster."
   type        = string
 }
+
+variable "create_rds" {
+  description = "Create the MySQL RDS instance, subnet group, and security group."
+  type        = bool
+  default     = false
+}
+
+variable "rds_identifier" {
+  description = "RDS DB instance identifier."
+  type        = string
+  default     = "rb-def"
+}
+
+variable "rds_engine_version" {
+  description = "MySQL engine version."
+  type        = string
+  default     = "8.4.13"
+}
+
+variable "rds_instance_class" {
+  description = "RDS instance class."
+  type        = string
+  default     = "db.t3.micro"
+}
+
+variable "rds_allocated_storage" {
+  description = "Allocated storage in GiB."
+  type        = number
+  default     = 20
+}
+
+variable "rds_username" {
+  description = "Master username for the RDS instance."
+  type        = string
+  default     = "admin"
+}
