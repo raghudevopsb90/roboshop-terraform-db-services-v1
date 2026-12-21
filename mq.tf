@@ -34,6 +34,8 @@ resource "aws_mq_broker" "main" {
   engine_version     = var.mq_engine_version
   host_instance_type = var.mq_instance_type
   deployment_mode    = "SINGLE_INSTANCE"
+  # RabbitMQ 3.13 requires automatic minor version upgrades.
+  auto_minor_version_upgrade = true
 
   # Single-instance RabbitMQ accepts one subnet. db1 is the first DB subnet.
   subnet_ids          = [aws_subnet.main["db1"].id]
