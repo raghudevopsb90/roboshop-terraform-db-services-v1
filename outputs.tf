@@ -33,6 +33,26 @@ output "rds_security_group_id" {
   value       = try(aws_security_group.rds[0].id, null)
 }
 
+output "docdb_endpoint" {
+  description = "DocumentDB cluster endpoint, when the cluster is created."
+  value       = try(aws_docdb_cluster.main[0].endpoint, null)
+}
+
+output "docdb_reader_endpoint" {
+  description = "DocumentDB reader endpoint, when the cluster is created."
+  value       = try(aws_docdb_cluster.main[0].reader_endpoint, null)
+}
+
+output "docdb_subnet_group_name" {
+  description = "DocumentDB subnet group name, when the cluster is created."
+  value       = try(aws_docdb_subnet_group.main[0].name, null)
+}
+
+output "docdb_security_group_id" {
+  description = "DocumentDB security group ID, when the cluster is created."
+  value       = try(aws_security_group.docdb[0].id, null)
+}
+
 # output "eks_cluster_name" {
 #   description = "EKS cluster name."
 #   value       = aws_eks_cluster.main.name

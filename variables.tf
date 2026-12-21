@@ -107,3 +107,39 @@ variable "rds_username" {
   type        = string
   default     = "admin"
 }
+
+variable "create_docdb" {
+  description = "Create the DocumentDB cluster, instance, subnet group, and security group."
+  type        = bool
+  default     = false
+}
+
+variable "docdb_cluster_identifier" {
+  description = "DocumentDB cluster identifier."
+  type        = string
+  default     = "rb-docdb"
+}
+
+variable "docdb_engine_version" {
+  description = "DocumentDB engine version."
+  type        = string
+  default     = "8.0.3"
+}
+
+variable "docdb_instance_class" {
+  description = "DocumentDB instance class."
+  type        = string
+  default     = "db.t3.medium"
+}
+
+variable "docdb_instance_count" {
+  description = "Number of DocumentDB instances in the cluster."
+  type        = number
+  default     = 1
+}
+
+variable "docdb_username" {
+  description = "Master username for the DocumentDB cluster."
+  type        = string
+  default     = "admin"
+}
