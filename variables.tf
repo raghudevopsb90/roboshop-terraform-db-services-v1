@@ -1,0 +1,73 @@
+variable "aws_region" {
+  description = "AWS region for the VPC and the same-region peering connection."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment name used in tags."
+  type        = string
+}
+
+variable "vpc_name" {
+  description = "Name tag of the VPC."
+  type        = string
+}
+
+variable "vpc_cidr" {
+  description = "CIDR block of the VPC. The subnet CIDRs below must fit inside it."
+  type        = string
+}
+
+variable "public_subnets" {
+  description = "Public subnets. Each entry sets the CIDR and availability zone."
+  type = map(object({
+    cidr = string
+    az   = string
+  }))
+}
+
+variable "app_subnets" {
+  description = "App subnets. Each entry sets the CIDR and availability zone."
+  type = map(object({
+    cidr = string
+    az   = string
+  }))
+}
+
+variable "db_subnets" {
+  description = "Database subnets. Each entry sets the CIDR and availability zone."
+  type = map(object({
+    cidr = string
+    az   = string
+  }))
+}
+
+variable "default_vpc_id" {
+  description = "Existing default VPC to peer with. Same account and same region."
+  type        = string
+}
+
+variable "default_vpc_cidr" {
+  description = "CIDR of the default VPC. Added as a route in each new route table."
+  type        = string
+}
+
+variable "default_route_table_id" {
+  description = "Main route table of the default VPC. Receives a route back to this VPC."
+  type        = string
+}
+
+variable "eks_version" {
+  description = "Kubernetes version of the EKS cluster."
+  type        = string
+}
+
+variable "eks_console_role_name" {
+  description = "IAM Identity Center role name that can view this cluster in the AWS console. The session name after the slash is not used."
+  type        = string
+}
+
+variable "eks_admin_role_arn" {
+  description = "IAM role ARN that receives AmazonEKSClusterAdminPolicy on this cluster."
+  type        = string
+}

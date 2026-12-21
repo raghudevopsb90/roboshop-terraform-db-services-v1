@@ -1,0 +1,5 @@
+aws_region            = "us-east-1"
+environment           = "dev"
+eks_version           = "1.37"
+eks_console_role_name = "AWSReservedSSO_DevOpsEngineers_116fe5ae0083f958"
+eks_admin_role_arn    = "arn:aws:iam::633788536644:role/workstation-role"
