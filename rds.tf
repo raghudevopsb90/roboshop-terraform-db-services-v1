@@ -42,7 +42,7 @@ resource "aws_db_instance" "main" {
 
   username = var.rds_username
   # Temporary: password is hardcoded until a secret store is wired in.
-  password = "RoboShop@1"
+  password = "RoboShop12345"
 
   db_subnet_group_name   = aws_db_subnet_group.main[0].name
   vpc_security_group_ids = [aws_security_group.rds[0].id]
