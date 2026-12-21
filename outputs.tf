@@ -53,6 +53,21 @@ output "docdb_security_group_id" {
   value       = try(aws_security_group.docdb[0].id, null)
 }
 
+output "memorydb_cluster_endpoint" {
+  description = "MemoryDB cluster endpoint, when the cluster is created."
+  value       = try(aws_memorydb_cluster.main[0].cluster_endpoint[0].address, null)
+}
+
+output "memorydb_subnet_group_name" {
+  description = "MemoryDB subnet group name, when the cluster is created."
+  value       = try(aws_memorydb_subnet_group.main[0].name, null)
+}
+
+output "memorydb_security_group_id" {
+  description = "MemoryDB security group ID, when the cluster is created."
+  value       = try(aws_security_group.memorydb[0].id, null)
+}
+
 # output "eks_cluster_name" {
 #   description = "EKS cluster name."
 #   value       = aws_eks_cluster.main.name

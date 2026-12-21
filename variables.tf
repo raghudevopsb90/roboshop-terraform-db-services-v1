@@ -143,3 +143,45 @@ variable "docdb_username" {
   type        = string
   default     = "roboshop"
 }
+
+variable "create_memorydb" {
+  description = "Create the MemoryDB cluster, subnet group, security group, user, and ACL."
+  type        = bool
+  default     = false
+}
+
+variable "memorydb_name" {
+  description = "MemoryDB cluster name."
+  type        = string
+  default     = "roboshop-dev"
+}
+
+variable "memorydb_engine_version" {
+  description = "MemoryDB engine version."
+  type        = string
+  default     = "7.3"
+}
+
+variable "memorydb_node_type" {
+  description = "MemoryDB node type."
+  type        = string
+  default     = "db.t4g.small"
+}
+
+variable "memorydb_num_shards" {
+  description = "Number of MemoryDB shards."
+  type        = number
+  default     = 1
+}
+
+variable "memorydb_num_replicas_per_shard" {
+  description = "Number of MemoryDB replicas per shard."
+  type        = number
+  default     = 0
+}
+
+variable "memorydb_username" {
+  description = "MemoryDB user name."
+  type        = string
+  default     = "roboshop"
+}
