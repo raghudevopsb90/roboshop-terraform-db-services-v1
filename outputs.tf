@@ -18,6 +18,11 @@ output "peering_connection_id" {
   value       = aws_vpc_peering_connection.default.id
 }
 
+output "internet_gateway_id" {
+  description = "Internet gateway attached to the VPC."
+  value       = aws_internet_gateway.main.id
+}
+
 output "rds_endpoint" {
   description = "RDS MySQL endpoint, when the instance is created."
   value       = try(aws_db_instance.main[0].endpoint, null)
