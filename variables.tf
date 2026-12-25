@@ -72,6 +72,12 @@ variable "eks_admin_role_arn" {
   type        = string
 }
 
+variable "otel_collector_image" {
+  description = "OpenTelemetry collector image. Must be in private ECR, because the app subnets have no internet route."
+  type        = string
+  default     = "633788536644.dkr.ecr.us-east-1.amazonaws.com/otel-collector-contrib:0.167.0"
+}
+
 variable "create_rds" {
   description = "Create the MySQL RDS instance, subnet group, and security group."
   type        = bool

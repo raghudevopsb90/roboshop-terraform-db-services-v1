@@ -1,0 +1,68 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  sigv4auth:
+    region: ${aws_region}
+    service: aps
+  # Only one node's collector reports cluster-wide state, so nothing is duplicated.
+  k8s_leader_elector:
+    auth_type: serviceAccount
+    lease_name: otel-collector-cluster
+    lease_namespace: ${namespace}
+receivers:
+  kubeletstats:
+    collection_interval: 60s
+    auth_type: serviceAccount
+    endpoint: https://$${env:NODE_IP}:10250
+    ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    metric_groups: [node, pod, container]
+  hostmetrics:
+    collection_interval: 60s
+    root_path: /hostfs
+    scrapers:
+      cpu:
+      memory:
+      load:
+      disk:
+      filesystem:
+        include_fs_types:
+          match_type: strict
+          fs_types: [xfs, ext4]
+        exclude_mount_points:
+          match_type: regexp
+          mount_points: [/var/lib/kubelet/.*, /var/lib/containerd/.*, /run/.*]
+  k8s_cluster:
+    collection_interval: 60s
+    auth_type: serviceAccount
+    k8s_leader_elector: k8s_leader_elector
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+  resource/node:
+    attributes:
+      - key: k8s.node.name
+        value: $${env:NODE_NAME}
+        action: upsert
+  batch:
+exporters:
+  prometheusremotewrite:
+    endpoint: ${remote_write_endpoint}
+    auth:
+      authenticator: sigv4auth
+    external_labels:
+      cluster: ${cluster_name}
+    resource_to_telemetry_conversion:
+      enabled: true
+service:
+  extensions: [health_check, sigv4auth, k8s_leader_elector]
+  pipelines:
+    metrics/node:
+      receivers: [kubeletstats, hostmetrics]
+      processors: [memory_limiter, resource/node, batch]
+      exporters: [prometheusremotewrite]
+    metrics/cluster:
+      receivers: [k8s_cluster]
+      processors: [memory_limiter, batch]
+      exporters: [prometheusremotewrite]

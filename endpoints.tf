@@ -17,7 +17,7 @@ resource "aws_security_group" "endpoints" {
 }
 
 resource "aws_vpc_endpoint" "interface" {
-  for_each = toset(["ec2", "ecr.api", "ecr.dkr", "sts"])
+  for_each = toset(["aps-workspaces", "ec2", "ecr.api", "ecr.dkr", "sts"])
 
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.aws_region}.${each.key}"
