@@ -88,16 +88,6 @@ output "mq_security_group_id" {
   value       = try(aws_security_group.mq[0].id, null)
 }
 
-output "prometheus_workspace_id" {
-  description = "Amazon Managed Prometheus workspace that receives the EKS metrics."
-  value       = aws_prometheus_workspace.main.id
-}
-
-output "prometheus_endpoint" {
-  description = "Amazon Managed Prometheus endpoint, for example for a Grafana data source."
-  value       = aws_prometheus_workspace.main.prometheus_endpoint
-}
-
 # output "eks_cluster_name" {
 #   description = "EKS cluster name."
 #   value       = aws_eks_cluster.main.name

@@ -2,11 +2,11 @@ locals {
   otel_name      = "otel-collector"
   otel_namespace = "observability"
   otel_labels    = { app = local.otel_name }
-  oidc_issuer    = replace(aws_eks_cluster.main.identity[0].oidc[0].issuer, "https://", "")
+  oidc_issuer    = replace(data.aws_eks_cluster.main.identity[0].oidc[0].issuer, "https://", "")
 
   otel_config = templatefile("${path.module}/otel-collector-config.yaml.tftpl", {
     aws_region            = var.aws_region
-    cluster_name          = aws_eks_cluster.main.name
+    cluster_name          = data.aws_eks_cluster.main.name
     namespace             = local.otel_namespace
     remote_write_endpoint = "${aws_prometheus_workspace.main.prometheus_endpoint}api/v1/remote_write"
   })
@@ -16,12 +16,6 @@ resource "kubernetes_namespace_v1" "observability" {
   metadata {
     name = local.otel_namespace
   }
-
-  # Keeps cluster access and nodes in place until these objects are destroyed.
-  depends_on = [
-    aws_eks_access_policy_association.admin,
-    aws_eks_node_group.main,
-  ]
 }
 
 resource "kubernetes_service_account_v1" "otel_collector" {
@@ -71,8 +65,6 @@ resource "kubernetes_cluster_role_v1" "otel_collector" {
     resources  = ["horizontalpodautoscalers"]
     verbs      = ["get", "list", "watch"]
   }
-
-  depends_on = [aws_eks_access_policy_association.admin]
 }
 
 resource "kubernetes_cluster_role_binding_v1" "otel_collector" {
