@@ -65,7 +65,13 @@ resource "aws_eks_cluster" "main" {
 
   tags = local.common_tags
 
-  depends_on = [aws_iam_role_policy_attachment.cluster]
+  depends_on = [
+    aws_iam_role_policy_attachment.cluster,
+    aws_vpc_peering_connection.default,
+    aws_route.to_default_vpc,
+    aws_route.from_default_vpc,
+    aws_route_table_association.main,
+  ]
 }
 
 resource "aws_eks_access_entry" "console" {

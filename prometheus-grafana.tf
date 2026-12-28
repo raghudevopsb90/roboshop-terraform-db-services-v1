@@ -96,7 +96,6 @@ resource "helm_release" "kube_prometheus_stack" {
   ]
 
   depends_on = [
-    terraform_data.kubernetes_cleanup,
     aws_eks_cluster.main,
     aws_eks_node_group.main,
     aws_eks_access_policy_association.admin,
@@ -104,19 +103,9 @@ resource "helm_release" "kube_prometheus_stack" {
     aws_route.public_internet,
     aws_vpc_endpoint.interface,
     aws_vpc_endpoint.s3,
+    aws_vpc_peering_connection.default,
+    aws_route.to_default_vpc,
+    aws_route.from_default_vpc,
+    aws_route_table_association.main,
   ]
-}
-
-data "kubernetes_service" "prometheus" {
-  metadata {
-    name      = "kube-prometheus-stack-prometheus"
-    namespace = helm_release.kube_prometheus_stack.namespace
-  }
-}
-
-data "kubernetes_service" "grafana" {
-  metadata {
-    name      = "kube-prometheus-stack-grafana"
-    namespace = helm_release.kube_prometheus_stack.namespace
-  }
 }

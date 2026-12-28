@@ -3,16 +3,47 @@ set -euo pipefail
 
 : "${CLUSTER_NAME:?CLUSTER_NAME is required}"
 : "${AWS_REGION:?AWS_REGION is required}"
-: "${VPC_ID:?VPC_ID is required}"
 : "${NAMESPACE:?NAMESPACE is required}"
 
 echo "Cleaning Kubernetes resources, load balancers, and disks for ${CLUSTER_NAME}"
 
 cluster_ready=false
 if aws eks describe-cluster --name "${CLUSTER_NAME}" --region "${AWS_REGION}" >/dev/null 2>&1; then
+  if [[ -z "${VPC_ID:-}" ]]; then
+    VPC_ID=$(aws eks describe-cluster --name "${CLUSTER_NAME}" --region "${AWS_REGION}" \
+      --query 'cluster.resourcesVpcConfig.vpcId' --output text)
+  fi
   aws eks update-kubeconfig --name "${CLUSTER_NAME}" --region "${AWS_REGION}" >/dev/null
-  cluster_ready=true
+  if kubectl get --raw=/readyz --request-timeout=10s >/dev/null 2>&1; then
+    cluster_ready=true
+  else
+    echo "EKS API is not reachable; continuing with AWS load balancer and disk cleanup"
+  fi
 fi
+
+if [[ -z "${VPC_ID:-}" || "${VPC_ID}" == "None" ]]; then
+  VPC_ID=$(aws ec2 describe-vpcs --region "${AWS_REGION}" \
+    --filters "Name=tag:Name,Values=${CLUSTER_NAME%-eks}" \
+    --query 'Vpcs[0].VpcId' --output text)
+fi
+
+if [[ -z "${VPC_ID:-}" || "${VPC_ID}" == "None" ]]; then
+  echo "No VPC found for ${CLUSTER_NAME}; skipping AWS load balancer cleanup"
+  VPC_ID=""
+fi
+
+strip_finalizers() {
+  local resource="$1"
+  kubectl get "${resource}" -A -o jsonpath='{range .items[*]}{.metadata.namespace}{" "}{.metadata.name}{"\n"}{end}' 2>/dev/null \
+    | while read -r ns name; do
+        [[ -z "${name}" ]] && continue
+        if [[ -n "${ns}" ]]; then
+          kubectl patch "${resource}" "${name}" -n "${ns}" --type=merge -p '{"metadata":{"finalizers":[]}}' >/dev/null || true
+        else
+          kubectl patch "${resource}" "${name}" --type=merge -p '{"metadata":{"finalizers":[]}}' >/dev/null || true
+        fi
+      done
+}
 
 if [[ "${cluster_ready}" == "true" ]]; then
   echo "Deleting LoadBalancer services"
@@ -22,26 +53,14 @@ if [[ "${cluster_ready}" == "true" ]]; then
         kubectl delete svc "${name}" -n "${ns}" --ignore-not-found --wait=true --timeout=180s
       done
 
+  echo "Deleting Prometheus and Alertmanager resources"
+  strip_finalizers prometheus
+  strip_finalizers alertmanager
+  kubectl delete prometheus,alertmanager,servicemonitor,podmonitor,prometheusrule --all -A --ignore-not-found --wait=false || true
+
   echo "Deleting PVCs and PVs"
   kubectl delete pvc --all -A --ignore-not-found --wait=true --timeout=180s
   kubectl delete pv --all --ignore-not-found --wait=true --timeout=180s
-
-  echo "Deleting namespace ${NAMESPACE}"
-  kubectl delete namespace "${NAMESPACE}" --ignore-not-found --wait=true --timeout=180s
-
-  echo "Deleting kube-prometheus-stack CRDs"
-  kubectl delete crd \
-    alertmanagerconfigs.monitoring.coreos.com \
-    alertmanagers.monitoring.coreos.com \
-    podmonitors.monitoring.coreos.com \
-    probes.monitoring.coreos.com \
-    prometheusagents.monitoring.coreos.com \
-    prometheuses.monitoring.coreos.com \
-    prometheusrules.monitoring.coreos.com \
-    scrapeconfigs.monitoring.coreos.com \
-    servicemonitors.monitoring.coreos.com \
-    thanosrulers.monitoring.coreos.com \
-    --ignore-not-found --wait=true --timeout=180s
 fi
 
 wait_for_empty() {
@@ -74,6 +93,11 @@ k8s_volume_ids() {
     --filters "Name=tag:kubernetes.io/cluster/${CLUSTER_NAME},Values=owned,shared" \
     --query 'Volumes[].VolumeId' --output text
 }
+
+if [[ -z "${VPC_ID}" ]]; then
+  echo "Kubernetes cleanup finished"
+  exit 0
+fi
 
 echo "Waiting for Kubernetes load balancers to disappear"
 if ! wait_for_empty "classic load balancers" "[[ \$(classic_lb_count) == 0 ]]"; then
