@@ -16,8 +16,13 @@ resource "aws_subnet" "main" {
   map_public_ip_on_launch = each.value.tier == "public"
 
   tags = merge(local.common_tags, {
-    Name = "${var.vpc_name}-${each.key}"
-    tier = each.value.tier
+    Name                                        = "${var.vpc_name}-${each.key}"
+    tier                                        = each.value.tier
+    "kubernetes.io/cluster/${var.vpc_name}-eks" = "shared"
+    }, each.value.tier == "public" ? {
+    "kubernetes.io/role/elb" = "1"
+    } : {
+    "kubernetes.io/role/internal-elb" = "1"
   })
 }
 

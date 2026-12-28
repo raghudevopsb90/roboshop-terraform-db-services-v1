@@ -215,3 +215,28 @@ variable "mq_username" {
   type        = string
   default     = "roboshop"
 }
+
+variable "monitoring_images" {
+  description = "Full ECR image names passed into the kube-prometheus-stack chart. Each value is registry/repository:tag."
+  type = object({
+    prometheus                 = string
+    prometheus_operator        = string
+    prometheus_config_reloader = string
+    alertmanager               = string
+    grafana                    = string
+    grafana_sidecar            = string
+    grafana_init_chown         = string
+    kube_state_metrics         = string
+    node_exporter              = string
+    admission_webhook          = string
+    kube_webhook_certgen       = string
+  })
+
+  validation {
+    condition = alltrue([
+      for image in values(var.monitoring_images) :
+      can(regex("^[^/:]+/.+:[^/:]+$", image))
+    ])
+    error_message = "Each monitoring image must be a full ECR name in the form registry/repository:tag."
+  }
+}

@@ -88,6 +88,16 @@ output "mq_security_group_id" {
   value       = try(aws_security_group.mq[0].id, null)
 }
 
+output "prometheus_load_balancer" {
+  description = "Internet-facing load balancer hostname for Prometheus."
+  value       = try(data.kubernetes_service.prometheus.status[0].load_balancer[0].ingress[0].hostname, null)
+}
+
+output "grafana_load_balancer" {
+  description = "Internet-facing load balancer hostname for Grafana."
+  value       = try(data.kubernetes_service.grafana.status[0].load_balancer[0].ingress[0].hostname, null)
+}
+
 # output "eks_cluster_name" {
 #   description = "EKS cluster name."
 #   value       = aws_eks_cluster.main.name
