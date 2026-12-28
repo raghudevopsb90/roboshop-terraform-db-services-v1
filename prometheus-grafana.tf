@@ -83,6 +83,7 @@ resource "helm_release" "kube_prometheus_stack" {
         image = local.monitoring_images.kube_state_metrics
       }
       prometheus-node-exporter = {
+        version = regex("[0-9]+\\.[0-9]+\\.[0-9]+", local.monitoring_images.node_exporter.tag)
         image = merge(local.monitoring_images.node_exporter, {
           distroless = false
         })

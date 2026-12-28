@@ -239,4 +239,9 @@ variable "monitoring_images" {
     ])
     error_message = "Each monitoring image must be a full ECR name in the form registry/repository:tag."
   }
+
+  validation {
+    condition     = can(regex("[0-9]+\\.[0-9]+\\.[0-9]+", var.monitoring_images.node_exporter))
+    error_message = "The node_exporter image tag must contain a semantic version such as 1.13.1."
+  }
 }
