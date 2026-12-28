@@ -241,7 +241,11 @@ variable "monitoring_images" {
   }
 
   validation {
-    condition     = can(regex("[0-9]+\\.[0-9]+\\.[0-9]+", var.monitoring_images.node_exporter))
-    error_message = "The node_exporter image tag must contain a semantic version such as 1.13.1."
+    condition = alltrue([
+      can(regex("[0-9]+\\.[0-9]+\\.[0-9]+", var.monitoring_images.prometheus)),
+      can(regex("[0-9]+\\.[0-9]+\\.[0-9]+", var.monitoring_images.alertmanager)),
+      can(regex("[0-9]+\\.[0-9]+\\.[0-9]+", var.monitoring_images.node_exporter)),
+    ])
+    error_message = "The prometheus, alertmanager, and node_exporter image tags must contain a semantic version such as 3.17.0."
   }
 }

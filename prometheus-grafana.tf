@@ -35,12 +35,14 @@ resource "helm_release" "kube_prometheus_stack" {
           }
         }
         prometheusSpec = {
-          image = local.monitoring_images.prometheus
+          image   = local.monitoring_images.prometheus
+          version = "v${regex("[0-9]+\\.[0-9]+\\.[0-9]+", local.monitoring_images.prometheus.tag)}"
         }
       }
       alertmanager = {
         alertmanagerSpec = {
-          image = local.monitoring_images.alertmanager
+          image   = local.monitoring_images.alertmanager
+          version = "v${regex("[0-9]+\\.[0-9]+\\.[0-9]+", local.monitoring_images.alertmanager.tag)}"
         }
       }
       prometheusOperator = {
