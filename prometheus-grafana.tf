@@ -18,6 +18,8 @@ resource "helm_release" "kube_prometheus_stack" {
   namespace        = "monitoring"
   create_namespace = true
   timeout          = 600
+  wait             = true
+  cleanup_on_fail  = true
 
   values = [
     yamlencode({
@@ -94,6 +96,7 @@ resource "helm_release" "kube_prometheus_stack" {
   ]
 
   depends_on = [
+    terraform_data.kubernetes_cleanup,
     aws_eks_cluster.main,
     aws_eks_node_group.main,
     aws_eks_access_policy_association.admin,
