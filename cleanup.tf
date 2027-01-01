@@ -1,9 +1,10 @@
 resource "terraform_data" "kubernetes_cleanup" {
   input = {
-    cluster_name = aws_eks_cluster.main.name
-    region       = var.aws_region
-    vpc_id       = aws_vpc.main.id
-    namespace    = "monitoring"
+    cluster_name  = aws_eks_cluster.main.name
+    region        = var.aws_region
+    vpc_id        = aws_vpc.main.id
+    namespace     = "monitoring"
+    app_namespace = "roboshop"
   }
 
   depends_on = [
@@ -24,10 +25,11 @@ resource "terraform_data" "kubernetes_cleanup" {
     interpreter = ["/bin/bash", "-c"]
     command     = "${path.module}/scripts/k8s-destroy-cleanup.sh"
     environment = {
-      CLUSTER_NAME = self.input.cluster_name
-      AWS_REGION   = self.input.region
-      VPC_ID       = self.input.vpc_id
-      NAMESPACE    = self.input.namespace
+      CLUSTER_NAME  = self.input.cluster_name
+      AWS_REGION    = self.input.region
+      VPC_ID        = self.input.vpc_id
+      NAMESPACE     = self.input.namespace
+      APP_NAMESPACE = self.input.app_namespace
     }
   }
 }

@@ -23,5 +23,5 @@ k8s-cleanup:
 	  echo "vpc_name and aws_region are required for Kubernetes cleanup"; \
 	  exit 1; \
 	fi; \
-	CLUSTER_NAME="$$vpc_name-eks" AWS_REGION="$$region" NAMESPACE=monitoring \
+	CLUSTER_NAME="$$vpc_name-eks" AWS_REGION="$$region" NAMESPACE=monitoring APP_NAMESPACE=roboshop \
 	  ./scripts/k8s-destroy-cleanup.sh

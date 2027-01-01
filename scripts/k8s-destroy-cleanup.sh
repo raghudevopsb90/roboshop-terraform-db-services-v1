@@ -4,8 +4,9 @@ set -euo pipefail
 : "${CLUSTER_NAME:?CLUSTER_NAME is required}"
 : "${AWS_REGION:?AWS_REGION is required}"
 : "${NAMESPACE:?NAMESPACE is required}"
+APP_NAMESPACE="${APP_NAMESPACE:-roboshop}"
 
-echo "Cleaning Kubernetes resources, load balancers, and disks for ${CLUSTER_NAME}"
+echo "Cleaning Kubernetes resources, namespaces, load balancers, and disks for ${CLUSTER_NAME}"
 
 cluster_ready=false
 if aws eks describe-cluster --name "${CLUSTER_NAME}" --region "${AWS_REGION}" >/dev/null 2>&1; then
@@ -61,6 +62,16 @@ if [[ "${cluster_ready}" == "true" ]]; then
   echo "Deleting PVCs and PVs"
   kubectl delete pvc --all -A --ignore-not-found --wait=true --timeout=180s
   kubectl delete pv --all --ignore-not-found --wait=true --timeout=180s
+
+  echo "Deleting namespace ${APP_NAMESPACE}"
+  kubectl delete namespace "${APP_NAMESPACE}" --ignore-not-found --wait=true --timeout=180s || true
+  if kubectl get namespace "${APP_NAMESPACE}" >/dev/null 2>&1; then
+    echo "Namespace ${APP_NAMESPACE} is still present; clearing leftover finalizers"
+    kubectl get namespace "${APP_NAMESPACE}" -o json \
+      | python3 -c 'import json,sys; ns=json.load(sys.stdin); ns["spec"]["finalizers"]=[]; print(json.dumps(ns))' \
+      | kubectl replace --raw "/api/v1/namespaces/${APP_NAMESPACE}/finalize" -f - >/dev/null || true
+    kubectl wait --for=delete "namespace/${APP_NAMESPACE}" --timeout=60s || true
+  fi
 fi
 
 wait_for_empty() {
