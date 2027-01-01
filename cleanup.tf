@@ -29,7 +29,7 @@ resource "terraform_data" "kubernetes_cleanup" {
       AWS_REGION    = self.input.region
       VPC_ID        = self.input.vpc_id
       NAMESPACE     = self.input.namespace
-      APP_NAMESPACE = self.input.app_namespace
+      APP_NAMESPACE = try(self.input.app_namespace, "roboshop")
     }
   }
 }
